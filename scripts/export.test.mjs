@@ -137,9 +137,14 @@ test("filters deliveries, queues workbooks, and serves health requests during a 
       const response = await request("/api/exports/" + job.id + "/file");
       assert.equal(response.status, 200);
       assert.match(response.headers.get("content-type"), /spreadsheetml\.sheet/);
-      assert.match(response.headers.get("content-disposition"), /attachment; filename="deliveries-[0-9a-f]{8}\.xlsx"/);
+      const contents = Buffer.from(await response.arrayBuffer());
+      const disposition = response.headers.get("content-disposition");
+      assert.equal(
+        disposition?.replaceAll('"', ""),
+        "attachment; filename=deliveries-" + job.id.slice(0, 8) + ".xlsx",
+      );
       const path = join(directory, "download-" + job.id + ".xlsx");
-      await writeFile(path, Buffer.from(await response.arrayBuffer()));
+      await writeFile(path, contents);
       return inspectWorkbook(path);
     }
 

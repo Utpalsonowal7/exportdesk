@@ -134,7 +134,7 @@ export function createApp(queue: ExportQueue) {
     if (job.status !== "completed") throw new RequestError(409, "This export is not ready to download.");
 
     response.download(queue.outputPath(job.id), "deliveries-" + job.id.slice(0, 8) + ".xlsx", (error) => {
-      if (error) next(error);
+      if (error && (error as NodeJS.ErrnoException).code !== "ECONNABORTED") next(error);
     });
   });
 

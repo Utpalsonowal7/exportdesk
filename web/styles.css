@@ -429,7 +429,7 @@
     .workspace-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
-  @media (max-width: 620px) {
+  @media (max-width: 650px) {
     .workspace { padding-block: 29px 34px; }
     .workspace-grid { gap: 16px; }
     .report-panel .panel-heading { flex-wrap: wrap; }
