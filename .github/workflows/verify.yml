@@ -1,0 +1,25 @@
+name: Verify ExportDesk
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Capture the initial dependency lock
+        run: |
+          node --input-type=module -e 'import { readFileSync } from "node:fs"; import { gzipSync } from "node:zlib"; const lock = gzipSync(readFileSync("package-lock.json")).toString("base64"); for (let i = 0; i < lock.length; i += 6000) console.log("LOCKFILE-" + i + ":" + lock.slice(i, i + 6000));'
+      - name: Build frontend and API
+        run: npm run build
+      - name: Test workbook exports
+        run: npm test
