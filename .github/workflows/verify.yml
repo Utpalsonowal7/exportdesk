@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   build-and-export:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
@@ -24,7 +24,11 @@ jobs:
       - name: Smoke-test the dashboard in Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/exportdesk-browser" --no-save --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/exportdesk-browser/node_modules/.bin/playwright" install chromium
+          if command -v google-chrome > /dev/null; then
+            export EXPORTDESK_CHROME="$(command -v google-chrome)"
+          else
+            "$RUNNER_TEMP/exportdesk-browser/node_modules/.bin/playwright" install chromium
+          fi
           node --input-type=module <<'NODE'
           import assert from "node:assert/strict";
           import { spawn } from "node:child_process";
@@ -48,7 +52,7 @@ jobs:
               if (!ready) await delay(100);
             }
             assert.ok(ready, "The production server must accept requests");
-            browser = await chromium.launch();
+            browser = await chromium.launch({ executablePath: process.env.EXPORTDESK_CHROME });
             const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
             const errors = [];
             page.on("pageerror", (error) => errors.push(error.message));
